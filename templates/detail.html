@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ item.title }}</h2>
+<p class="text-muted">{{ item.kind|capitalize }} • {{ item.category }} • {{ item.location }} • Status: {{ item.status }}</p>
+{% if item.image_path %}<img src="/{{ item.image_path }}" class="img-fluid mb-3" alt="item image">{% endif %}
+<p>{{ item.description }}</p>
+
+{% if item.kind == 'found' and item.status == 'active' %}
+<hr>
+<h4>Claim this item</h4>
+<form method="post" action="{{ url_for('claim_item', item_id=item.id) }}">
+  <div class="mb-3"><label class="form-label">Your Email (optional)</label><input class="form-control" name="claimant_email" type="email"></div>
+  {% if item.verification_prompt %}
+    <div class="mb-3"><label class="form-label">{{ item.verification_prompt }}</label><input class="form-control" name="answer" required></div>
+  {% else %}
+    <div class="mb-3"><label class="form-label">Describe proof of ownership</label><input class="form-control" name="answer" required></div>
+  {% endif %}
+  <div class="mb-3"><label class="form-label">Additional Details (optional)</label><textarea class="form-control" name="proof_text" rows="3"></textarea></div>
+  <button class="btn btn-success">Submit Claim</button>
+</form>
+{% endif %}
+
+{% if claims|length %}
+<hr>
+<h5>Claims</h5>
+<ul class="list-group">
+  {% for c in claims %}
+  <li class="list-group-item">
+    <strong>{{ c['created_at'] }}:</strong> Status {{ c['status'] }} — Answer: {{ c['answer'] }}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

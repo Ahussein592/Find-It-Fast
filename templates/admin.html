@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+<p><small>Authenticated with pw token. Keep this behind real auth in production.</small></p>
+<table class="table table-striped">
+  <thead><tr><th>ID</th><th>Kind</th><th>Title</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for it in items %}
+    <tr>
+      <td>{{ it.id }}</td>
+      <td>{{ it.kind }}</td>
+      <td><a href="{{ url_for('item_detail', item_id=it.id) }}">{{ it.title }}</a></td>
+      <td>{{ it.status }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='active') }}?pw={{ pw }}" class="d-inline"><button class="btn btn-sm btn-outline-secondary">Active</button></form>
+        <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='claimed') }}?pw={{ pw }}" class="d-inline"><button class="btn btn-sm btn-outline-success">Claimed</button></form>
+        <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='hidden') }}?pw={{ pw }}" class="d-inline"><button class="btn btn-sm btn-outline-warning">Hide</button></form>
+        <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='archived') }}?pw={{ pw }}" class="d-inline"><button class="btn btn-sm btn-outline-danger">Archive</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h3>Recent Claims</h3>
+<table class="table table-hover">
+  <thead><tr><th>ID</th><th>Item</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody>
+    {% for c in claims %}
+    <tr><td>{{ c['id'] }}</td><td>{{ c['item_title'] }}</td><td>{{ c['status'] }}</td><td>{{ c['created_at'] }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

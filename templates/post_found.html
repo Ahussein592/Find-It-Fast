@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Report Found Item</h2>
+<form method="post" enctype="multipart/form-data" class="mt-3">
+  <div class="mb-3"><label class="form-label">Title</label><input name="title" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Category</label><input name="category" class="form-control" placeholder="Electronics, Apparel, IDs, Books…"></div>
+  <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="4" required></textarea></div>
+  <div class="mb-3"><label class="form-label">Found Location</label><input name="location" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Date/Time</label><input name="dt" class="form-control" placeholder="2025-10-29T15:30"></div>
+  <div class="mb-3"><label class="form-label">Contact Email (optional)</label><input name="contact_email" type="email" class="form-control" placeholder="you@school.edu"></div>
+  <div class="mb-3"><label class="form-label">Verification Prompt (optional)</label><input name="verification_prompt" class="form-control" placeholder="e.g., What’s engraved inside?"></div>
+  <div class="mb-3"><label class="form-label">Photo (recommended)</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+  <button class="btn btn-warning">Submit</button>
+</form>
+{% endblock %}

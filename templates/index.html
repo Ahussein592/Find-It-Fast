@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Browse Listings</h1>
+<form class="row g-2 mb-3">
+  <div class="col-12 col-md-2">
+    <select class="form-select" name="kind">
+      <option value="all" {{ 'selected' if sel.kind=='all' else '' }}>All</option>
+      <option value="lost" {{ 'selected' if sel.kind=='lost' else '' }}>Lost</option>
+      <option value="found" {{ 'selected' if sel.kind=='found' else '' }}>Found</option>
+    </select>
+  </div>
+  <div class="col-12 col-md-3">
+    <select class="form-select" name="category">
+      <option value="" {{ 'selected' if not sel.category else '' }}>All Categories</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if sel.category==c else '' }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-5">
+    <input class="form-control" type="search" name="q" placeholder="Search keywords..." value="{{ sel.q }}">
+  </div>
+  <div class="col-12 col-md-2 d-grid">
+    <button class="btn btn-primary">Search</button>
+  </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+  {% for it in items %}
+  <div class="col">
+    <div class="card h-100">
+      {% if it.image_path %}<img class="card-img-top" src="/{{ it.image_path }}" alt="item image">{% endif %}
+      <div class="card-body">
+        <span class="badge bg-secondary text-uppercase">{{ it.kind }}</span>
+        {% if it.status!='active' %}<span class="badge bg-info">{{ it.status }}</span>{% endif %}
+        <h5 class="card-title mt-2"><a href="{{ url_for('item_detail', item_id=it.id) }}">{{ it.title }}</a></h5>
+        <p class="card-text small text-muted">{{ it.category }} • {{ it.location }}</p>
+        <p class="card-text">{{ it.description[:120] }}{% if it.description|length > 120 %}…{% endif %}</p>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <p>No listings found. Try adjusting filters.</p>
+  {% endfor %}
+</div>
+{% endblock %}
