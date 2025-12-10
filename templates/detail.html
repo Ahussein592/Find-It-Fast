@@ -4,6 +4,21 @@
 <p class="text-muted">{{ item.kind|capitalize }} • {{ item.category }} • {{ item.location }} • Status: {{ item.status }}</p>
 {% if item.image_path %}<img src="/{{ item.image_path }}" class="img-fluid mb-3" alt="item image">{% endif %}
 <p>{{ item.description }}</p>
+{% if item.kind == 'lost' and item.status == 'active' %}
+<hr>
+<h4>I found this item</h4>
+<form method="post" action="{{ url_for('mark_found_request', item_id=item.id) }}">
+  <div class="mb-3">
+    <label class="form-label">Your Email (optional)</label>
+    <input class="form-control" name="reporter_email" type="email" placeholder="you@school.edu">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Notes (where did you see/find it?)</label>
+    <textarea class="form-control" name="notes" rows="3" placeholder="e.g., Found in the library lobby this morning."></textarea>
+  </div>
+  <button class="btn btn-outline-primary">Submit report to admin</button>
+</form>
+{% endif %}
 
 {% if item.kind == 'found' and item.status == 'active' %}
 <hr>

@@ -113,6 +113,31 @@ def create_app():
             if not item: abort(404)
             claims = con.execute('SELECT * FROM claims WHERE item_id=? ORDER BY created_at DESC', (item_id,)).fetchall()
         return render_template('detail.html', item=item, claims=claims)
+    @app.route('/item/<int:item_id>/mark-found-request', methods=['POST'])
+    def mark_found_request(item_id):
+        reporter_email = request.form.get('reporter_email', '').strip()
+        notes = request.form.get('notes', '').strip()
+
+        with get_db() as con:
+            item = con.execute('SELECT * FROM items WHERE id=?', (item_id,)).fetchone()
+            if not item or item['kind'] != 'lost':
+                flash('This item cannot be reported as found.', 'danger')
+                return redirect(url_for('index'))
+
+            con.execute(
+                '''INSERT INTO found_reports(item_id, reporter_email, notes, created_at, status)
+                   VALUES(?,?,?,?,?)''',
+                (
+                    item_id,
+                    reporter_email,
+                    notes,
+                    datetime.utcnow().isoformat(),
+                    'pending'
+                )
+            )
+
+        flash('Thank you! Your report has been sent to the moderators.', 'success')
+        return redirect(url_for('item_detail', item_id=item_id))
 
     @app.route('/item/<int:item_id>/claim', methods=['POST'])
     def claim_item(item_id):
@@ -131,13 +156,22 @@ def create_app():
 
     @app.route('/admin')
     def admin():
-        pw = request.args.get('pw','')
-        if pw != os.environ.get('ADMIN_PASSWORD','changeme'):
+        # super-light password gate for demo only
+        pw = request.args.get('pw', '')
+        if pw != os.environ.get('ADMIN_PASSWORD', 'changeme'):
             return render_template('admin_gate.html'), 401
         with get_db() as con:
             items = con.execute('SELECT * FROM items ORDER BY created_at DESC').fetchall()
-            claims = con.execute('SELECT c.*, i.title as item_title FROM claims c JOIN items i ON i.id=c.item_id ORDER BY c.created_at DESC').fetchall()
-        return render_template('admin.html', items=items, claims=claims, pw=pw)
+            claims = con.execute(
+                'SELECT c.*, i.title as item_title FROM claims c JOIN items i ON i.id=c.item_id ORDER BY c.created_at DESC'
+            ).fetchall()
+            found_reports = con.execute(
+                '''SELECT fr.*, i.title AS item_title
+                   FROM found_reports fr
+                   JOIN items i ON i.id = fr.item_id
+                   ORDER BY fr.created_at DESC'''
+            ).fetchall()
+        return render_template('admin.html', items=items, claims=claims, found_reports=found_reports, pw=pw)
 
     @app.route('/admin/item/<int:item_id>/status/<state>', methods=['POST'])
     def admin_set_status(item_id, state):
@@ -147,6 +181,50 @@ def create_app():
         with get_db() as con:
             con.execute('UPDATE items SET status=?, updated_at=? WHERE id=?', (state, datetime.utcnow().isoformat(), item_id))
         flash(f'Item {item_id} -> {state}','success'); return redirect(url_for('admin', pw=pw))
+    @app.route('/admin/found-report/<int:report_id>/<action>', methods=['POST'])
+    def admin_handle_found_report(report_id, action):
+        pw = request.args.get('pw', '')
+        if pw != os.environ.get('ADMIN_PASSWORD', 'changeme'):
+            abort(401)
+
+        if action not in ('approve', 'reject'):
+            abort(400)
+
+        with get_db() as con:
+            rep = con.execute('SELECT * FROM found_reports WHERE id=?', (report_id,)).fetchone()
+            if not rep:
+                abort(404)
+
+            if action == 'approve':
+                # Convert the linked item from lost -> found if still lost
+                item = con.execute('SELECT * FROM items WHERE id=?', (rep['item_id'],)).fetchone()
+                if item and item['kind'] == 'lost':
+                    con.execute(
+                        'UPDATE items SET kind=?, updated_at=? WHERE id=?',
+                        ('found', datetime.utcnow().isoformat(), rep['item_id'])
+                    )
+                new_status = 'approved'
+            else:
+                new_status = 'rejected'
+
+            con.execute('UPDATE found_reports SET status=? WHERE id=?', (new_status, report_id))
+
+        flash(f'Found report {action}d.', 'success')
+        return redirect(url_for('admin', pw=pw))
+    @app.route('/admin/item/<int:item_id>/convert-to-found', methods=['POST'])
+    def admin_convert_to_found(item_id):
+        pw = request.args.get('pw', '')
+        if pw != os.environ.get('ADMIN_PASSWORD', 'changeme'):
+            abort(401)
+
+        with get_db() as con:
+            con.execute(
+                'UPDATE items SET kind=?, updated_at=? WHERE id=?',
+                ('found', datetime.utcnow().isoformat(), item_id)
+            )
+
+        flash(f'Item {item_id} converted to Found.', 'success')
+        return redirect(url_for('admin', pw=pw))
 
     return app
 

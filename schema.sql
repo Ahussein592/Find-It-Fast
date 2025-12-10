@@ -26,3 +26,13 @@ CREATE TABLE IF NOT EXISTS claims (
   status TEXT NOT NULL DEFAULT 'pending',
   FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS found_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id INTEGER NOT NULL,
+  reporter_email TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending', -- pending, approved, rejected
+  FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE
+);

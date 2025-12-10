@@ -12,11 +12,25 @@
       <td><a href="{{ url_for('item_detail', item_id=it.id) }}">{{ it.title }}</a></td>
       <td>{{ it.status }}</td>
       <td>
-        <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='active') }}?pw={{ pw }}" class="d-inline"><button class="btn btn-sm btn-outline-secondary">Active</button></form>
-        <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='claimed') }}?pw={{ pw }}" class="d-inline"><button class="btn btn-sm btn-outline-success">Claimed</button></form>
-        <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='hidden') }}?pw={{ pw }}" class="d-inline"><button class="btn btn-sm btn-outline-warning">Hide</button></form>
-        <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='archived') }}?pw={{ pw }}" class="d-inline"><button class="btn btn-sm btn-outline-danger">Archive</button></form>
-      </td>
+  <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='active') }}?pw={{ pw }}" class="d-inline">
+    <button class="btn btn-sm btn-outline-secondary">Active</button>
+  </form>
+  <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='claimed') }}?pw={{ pw }}" class="d-inline">
+    <button class="btn btn-sm btn-outline-success">Claimed</button>
+  </form>
+  <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='hidden') }}?pw={{ pw }}" class="d-inline">
+    <button class="btn btn-sm btn-outline-warning">Hide</button>
+  </form>
+  <form method="post" action="{{ url_for('admin_set_status', item_id=it.id, state='archived') }}?pw={{ pw }}" class="d-inline">
+    <button class="btn btn-sm btn-outline-danger">Archive</button>
+  </form>
+
+  <form method="post" action="{{ url_for('admin_convert_to_found', item_id=it.id) }}?pw={{ pw }}" class="d-inline">
+    {% if it.kind == 'lost' %}
+      <button class="btn btn-sm btn-outline-primary">Mark as Found</button>
+    {% endif %}
+  </form>
+</td>
     </tr>
     {% endfor %}
   </tbody>
@@ -28,6 +42,42 @@
   <tbody>
     {% for c in claims %}
     <tr><td>{{ c['id'] }}</td><td>{{ c['item_title'] }}</td><td>{{ c['status'] }}</td><td>{{ c['created_at'] }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<h3>Lost → Found Reports</h3>
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Item</th>
+      <th>Reporter Email</th>
+      <th>Notes</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in found_reports %}
+    <tr>
+      <td>{{ r['id'] }}</td>
+      <td>{{ r['item_title'] }}</td>
+      <td>{{ r['reporter_email'] or 'N/A' }}</td>
+      <td>{{ r['notes'] }}</td>
+      <td>{{ r['status'] }}</td>
+      <td>{{ r['created_at'] }}</td>
+      <td>
+        {% if r['status'] == 'pending' %}
+        <form method="post" action="{{ url_for('admin_handle_found_report', report_id=r['id'], action='approve') }}?pw={{ pw }}" class="d-inline">
+          <button class="btn btn-sm btn-success">Approve & Convert</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_handle_found_report', report_id=r['id'], action='reject') }}?pw={{ pw }}" class="d-inline">
+          <button class="btn btn-sm btn-outline-danger">Reject</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
     {% endfor %}
   </tbody>
 </table>
